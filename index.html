@@ -1,1 +1,748 @@
 
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Milyoner Quiz</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: radial-gradient(circle at top, #164e8a, #06152f 70%);
+  color: white;
+}
+
+header {
+  text-align: center;
+  padding: 25px 10px 10px;
+}
+
+.logo {
+  font-size: 38px;
+  margin-bottom: 8px;
+}
+
+header h1 {
+  margin: 0;
+  color: #ffd447;
+  font-size: 27px;
+  letter-spacing: 1px;
+}
+
+header p {
+  color: #b9d8ff;
+  font-size: 13px;
+}
+
+.container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 15px;
+}
+
+.game {
+  display: grid;
+  grid-template-columns: 1fr 230px;
+  gap: 20px;
+}
+
+.main {
+  background: #0b2450;
+  border: 1px solid #3475b9;
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 15px 40px #0005;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge {
+  background: #173c70;
+  color: #ffd447;
+  padding: 9px 14px;
+  border-radius: 30px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.question {
+  min-height: 135px;
+  margin: 22px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 22px;
+  font-weight: bold;
+  line-height: 1.5;
+  background: linear-gradient(135deg, #123e77, #071b3d);
+  border: 2px solid #e8b92e;
+  border-radius: 20px;
+  padding: 20px;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.answer {
+  background: #123766;
+  color: white;
+  border: 1px solid #3985c7;
+  border-radius: 14px;
+  padding: 16px 12px;
+  min-height: 65px;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.answer b {
+  color: #ffd447;
+  margin-right: 8px;
+}
+
+.answer:hover {
+  background: #1b5794;
+  transform: translateY(-2px);
+}
+
+.answer.selected {
+  background: #c99518;
+  color: #071b3d;
+  border-color: #ffe27a;
+}
+
+.answer.correct {
+  background: #17854a;
+  border-color: #62f0a1;
+}
+
+.answer.wrong {
+  background: #b93140;
+  border-color: #ff7b88;
+}
+
+.answer.hidden {
+  visibility: hidden;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.action {
+  flex: 1;
+  min-width: 100px;
+  padding: 12px;
+  border: 1px solid #e5b92d;
+  border-radius: 12px;
+  background: #123866;
+  color: #ffda55;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.action:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: linear-gradient(135deg, #ffdb51, #e8a817);
+  color: #092044;
+  border: none;
+  border-radius: 12px;
+  padding: 15px;
+  width: 100%;
+  margin-top: 15px;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.ladder {
+  background: #0a2046;
+  border: 1px solid #3475b9;
+  border-radius: 20px;
+  padding: 14px;
+}
+
+.ladder h3 {
+  text-align: center;
+  color: #ffd447;
+  margin: 5px 0 12px;
+}
+
+.step {
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin: 4px 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #bcd8ff;
+}
+
+.step.safe {
+  color: #ffd447;
+  font-weight: bold;
+}
+
+.step.active {
+  background: #e7b72b;
+  color: #092044;
+  font-weight: bold;
+}
+
+.step.done {
+  color: #7ce9a8;
+}
+
+.message {
+  text-align: center;
+  min-height: 24px;
+  margin-top: 15px;
+  color: #ffdf67;
+  font-weight: bold;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: #020c20dd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 10;
+}
+
+.modal {
+  width: 100%;
+  max-width: 420px;
+  background: linear-gradient(145deg, #164982, #071b3b);
+  border: 2px solid #ffd447;
+  border-radius: 22px;
+  padding: 28px;
+  text-align: center;
+  box-shadow: 0 0 40px #e8b72b33;
+}
+
+.modal h2 {
+  color: #ffd447;
+}
+
+.modal p {
+  line-height: 1.7;
+  color: #d7e8ff;
+}
+
+.hiddenOverlay {
+  display: none;
+}
+
+footer {
+  text-align: center;
+  color: #8db9ec;
+  font-size: 12px;
+  padding: 25px;
+}
+
+@media(max-width:700px) {
+  .game {
+    grid-template-columns: 1fr;
+  }
+
+  .ladder {
+    order: 2;
+  }
+
+  .main {
+    padding: 14px;
+  }
+
+  .question {
+    font-size: 19px;
+    min-height: 125px;
+  }
+
+  .answer {
+    padding: 14px 10px;
+    font-size: 14px;
+  }
+
+  header h1 {
+    font-size: 24px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">🏆</div>
+  <h1>MİLYONER QUIZ</h1>
+  <p>Bilimiňi barla, ýokary derejä ýet!</p>
+</header>
+
+<div class="container">
+<div class="game">
+
+<div class="main">
+
+  <div class="top">
+    <div class="badge" id="questionNumber">SORAG 1 / 15</div>
+    <div class="badge" id="prize">🏆 0 $</div>
+  </div>
+
+  <div class="question" id="question">
+    Ýaryşy hoş geldiň!
+  </div>
+
+  <div class="answers" id="answers"></div>
+
+  <div class="message" id="message"></div>
+
+  <div class="actions">
+    <button class="action" id="joker5050" onclick="joker5050()">
+      ✂️ 50:50
+    </button>
+
+    <button class="action" id="jokerAudience" onclick="jokerAudience()">
+      👥 Diňleýji
+    </button>
+
+    <button class="action" id="jokerChange" onclick="jokerChange()">
+      🔄 Soragy çalşyr
+    </button>
+  </div>
+
+  <button class="primary" id="mainButton" onclick="mainAction()">
+    Oýuna Başla
+  </button>
+
+</div>
+
+<div class="ladder">
+  <h3>💰 SOWGAT BASGANÇAKLARY</h3>
+  <div id="ladderList"></div>
+</div>
+
+</div>
+</div>
+
+<footer>✨ Bilim Ýaryşy • Gyzykly wagtyňyz bolsun ✨</footer>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div style="font-size:50px">🏆</div>
+    <h2 id="modalTitle">Milyoner Quiz'e Hoş Geldiňiz!</h2>
+    <p id="modalText">
+      15 soragy dogru jogaplap iň uly sowgada eýe boluň!
+      Taýyn bolsaňyz ýaryş başlaýar.
+    </p>
+    <button class="primary" onclick="closeModal()">Başla!</button>
+  </div>
+</div>
+
+<script>
+
+// ==========================================
+// SORULARINI BURADAN DEĞİŞTİREBİLİRSİN
+// correct: 0 = A, 1 = B, 2 = C, 3 = D
+// ==========================================
+
+const questions = [
+
+{
+  q: "1. Haýsy deňiz düňýä okeany bilen tebigy bogaz arkaly birleşmeýär?",
+  options: ["A Gara Deňiz", "Baltika Deňzi", "Kaspi Deňzi", "Ortaýer Deňzi"],
+  correct: 2
+},
+
+{
+  q: "2. Fotosintez prosesinde ösümlikler haýsy gazy özleşdirýärler?",
+  options: ["Kislorod", "Azot", "Wodorod", "Kömürturşy gazy"],
+  correct: 3
+},
+
+{
+  q: "3. Suwuň himiki formulasy H₂O bolsa, ozonyň formulasy haýsy?",
+  options: ["O₂", "CO₂", "O₃", "H₂O₂"],
+  correct: 2
+},
+
+{
+  q: "4. Dünýäde haýsy derýa Ekwator çyzygyny iki gezek kesip geçýär?",
+  options: ["Kongo", "Amozonka", "Nil", "Niger"],
+  correct: 0
+},
+
+{
+  q: "5. Dünýädäki iň çuň köl haýsy?",
+  options: ["Wiktoriýa", "Baýkal", "Tanganika", "Kaspi Deňzi"],
+  correct: 1
+},
+
+{
+  q: "6. «Ýüz ýyllyk uruş» hakykatda takmynan näçe ýyl dowam edipdir?",
+  options: ["100", "125", "99", "116"],
+  correct: 3
+},
+
+{
+  q: "7. Haýsy haýwanyň ýüregi adamyň ýüregine meňzeş?",
+  options: ["Maýmyn", "Kit", "Düýe", "Doňuz"],
+  correct: 3
+},
+
+{
+  q: "8. Haýsy ýurt dünýäde iň köp wagt zolagyna eýe?",
+  options: ["Fransiýa", "Russiýa", "Hytaý", "ABŞ"],
+  correct: 0
+},
+
+{
+  q: "9. Atom belgisi 79 bolan himiki element haýsy?",
+  options: ["Platina", "Altyn", "Mis", "Kümüş"],
+  correct: 1
+},
+
+{
+  q: "10. Ýagtylygyň vakuumdaky tizligi takmynan näçe?",
+  options: ["300 000 km/s", "500 000 km/s", "150 000 km/s", "1 000 000 km/s"],
+  correct: 1
+},
+
+{
+  q: "11. «Guernica» atly meşhur surat eserini kim çekipdir?",
+  options: ["Vincent van Gogh", "Leonardo da Vinci", "Salvador Dalí", "Pablo Picasso"],
+  correct: 3
+},
+
+{
+  q: "12. Nobel baýragyny iki dürli ylmy ugur boýunça alan ýeke-täk adam kim?",
+  options: ["Albert Einstein", "Isaac Newton", "Mariýa Kýuri", "Nikola Tesla"],
+  correct: 2
+},
+
+{
+  q: "13. Dünýädäki iň uly çöl haýsy?",
+  options: ["Sahara", "Arktika", "Garagum", "Antarktida"],
+  correct: 3
+},
+
+{
+  q: "14. Adam bedeninde näçe sany süňk bar?",
+  options: ["208", "206", "209", "212"],
+  correct: 1
+},
+
+{
+  q: "15. «Iliada» we «Odisseýa» eserleri haýsy gadymy şahyra degişli?",
+  options: ["Gomer", "Sokrat", "Sofokl", "Aristotel"],
+  correct: 0
+}
+
+];
+
+// SOWGAT SANAWY
+const prizes = [
+  "1.000","2.000","3.000","5.000","10.000",
+  "20.000","30.000","50.000","100.000","200.000",
+  "300.000","500.000","750.000","1.000.000","5.000.000"
+];
+
+let current = 0;
+let selected = -1;
+let locked = false;
+let started = false;
+let used5050 = false;
+let usedAudience = false;
+let usedChange = false;
+let hiddenOptions = [];
+let audienceUsed = false;
+
+// Basgançaklary döret
+function createLadder() {
+  const list = document.getElementById("ladderList");
+  list.innerHTML = "";
+
+  for (let i = prizes.length - 1; i >= 0; i--) {
+    const div = document.createElement("div");
+    div.className = "step";
+    div.id = "step" + i;
+
+    if (i === 4 || i === 9 || i === 14) {
+      div.classList.add("safe");
+    }
+
+    div.innerHTML = `<span>${i + 1}</span><span>${prizes[i]} $</span>`;
+    list.appendChild(div);
+  }
+}
+
+// Soragy ekrana ýükle
+function loadQuestion() {
+  selected = -1;
+  locked = false;
+  hiddenOptions = [];
+
+  document.getElementById("questionNumber").innerText =
+    `SORAG ${current + 1} / ${questions.length}`;
+
+  document.getElementById("prize").innerText =
+    "🏆 " + (current === 0 ? "0 $" : prizes[current - 1] + " $");
+
+  document.getElementById("question").innerText = questions[current].q;
+  document.getElementById("message").innerText = "";
+
+  const answers = document.getElementById("answers");
+  answers.innerHTML = "";
+
+  const letters = ["A", "B", "C", "D"];
+
+  questions[current].options.forEach((option, i) => {
+    const btn = document.createElement("button");
+    btn.className = "answer";
+    btn.id = "answer" + i;
+    btn.innerHTML = `<b>${letters[i]}:</b> ${option}`;
+    btn.onclick = () => selectAnswer(i);
+    answers.appendChild(btn);
+  });
+
+  document.getElementById("mainButton").innerText = "Jogaby Tassykla";
+  updateLadder();
+}
+
+// Jogaby saýla
+function selectAnswer(i) {
+  if (!started || locked || hiddenOptions.includes(i)) return;
+
+  selected = i;
+
+  document.querySelectorAll(".answer").forEach(btn => {
+    btn.classList.remove("selected");
+  });
+
+  document.getElementById("answer" + i).classList.add("selected");
+}
+
+// Esasy buton
+function mainAction() {
+  if (!started) {
+    started = true;
+    closeModal();
+    loadQuestion();
+    return;
+  }
+
+  if (locked) {
+    nextQuestion();
+    return;
+  }
+
+  if (selected === -1) {
+    document.getElementById("message").innerText =
+      "Ilki bir jogap saýla!";
+    return;
+  }
+
+  checkAnswer();
+}
+
+// Jogaby barla
+function checkAnswer() {
+  locked = true;
+
+  const correct = questions[current].correct;
+  const chosen = selected;
+
+  document.getElementById("answer" + correct).classList.add("correct");
+
+  if (chosen !== correct) {
+    document.getElementById("answer" + chosen).classList.add("wrong");
+
+    let prize = current >= 9 ? prizes[9] :
+                current >= 4 ? prizes[4] : "0";
+
+    finishGame(
+      "Yalňyş jogap!",
+      "Dogry jogap: " + questions[current].options[correct] +
+      "<br><br>UTAN SOWGADYŇYZ: " + prize + " $"
+    );
+
+    return;
+  }
+
+  document.getElementById("message").innerText =
+    "🎉 DOGRY JOGAP!";
+
+  document.getElementById("prize").innerText =
+    "🏆 " + prizes[current] + " $";
+
+  updateLadder();
+
+  document.getElementById("mainButton").innerText =
+    current === questions.length - 1 ? "Oyuny gutar" : "Indiki sorag";
+}
+
+// Indiki sorag
+function nextQuestion() {
+  if (current === questions.length - 1) {
+    finishGame(
+      "🏆 ULY ÝEŇIŞ!",
+      "Gutlaýan! Ähli soraglary dogry jogapladyňyz ve " +
+      prizes[current] + " $ sowgata ýetdiňiz!"
+    );
+    return;
+  }
+
+  current++;
+  loadQuestion();
+}
+
+// 50:50 jokeri
+function joker5050() {
+  if (used5050 || locked || !started) return;
+
+  used5050 = true;
+  document.getElementById("joker5050").disabled = true;
+
+  const correct = questions[current].correct;
+  const wrong = [0,1,2,3].filter(i => i !== correct);
+
+  wrong.sort(() => Math.random() - 0.5);
+
+  hiddenOptions = wrong.slice(0, 2);
+
+  hiddenOptions.forEach(i => {
+    document.getElementById("answer" + i).classList.add("hidden");
+  });
+}
+
+// Diňleýji jokeri
+function jokerAudience() {
+  if (usedAudience || locked || !started) return;
+
+  usedAudience = true;
+  document.getElementById("jokerAudience").disabled = true;
+
+  const correct = questions[current].correct;
+
+  let percentages = [10,10,10,10];
+  percentages[correct] = 55;
+
+  let remaining = 45;
+  let wrong = [0,1,2,3].filter(i => i !== correct);
+
+  wrong.forEach((i, index) => {
+    if (index === wrong.length - 1) {
+      percentages[i] = remaining;
+    } else {
+      let value = Math.floor(Math.random() * 20);
+      percentages[i] = value;
+      remaining -= value;
+    }
+  });
+
+  alert(
+    "📊 Diňleýji sesleri\n\n" +
+    "A: " + percentages[0] + "%\n" +
+    "B: " + percentages[1] + "%\n" +
+    "C: " + percentages[2] + "%\n" +
+    "D: " + percentages[3] + "%"
+  );
+}
+
+// Sorag çalşyrma jokeri
+function jokerChange() {
+  if (usedChange || locked || !started) return;
+
+  usedChange = true;
+  document.getElementById("jokerChange").disabled = true;
+
+  questions[current].q = "🎁 Täze sorag! " + questions[current].q;
+
+  loadQuestion();
+
+  document.getElementById("message").innerText =
+    "Täze sorag!";
+}
+
+// Utuş basgançaklary
+function updateLadder() {
+  prizes.forEach((p, i) => {
+    const step = document.getElementById("step" + i);
+    step.classList.remove("active", "done");
+
+    if (i === current) step.classList.add("active");
+    if (i < current) step.classList.add("done");
+  });
+}
+
+// Oyunu gutar
+function finishGame(title, text) {
+  started = false;
+  locked = true;
+
+  document.getElementById("modalTitle").innerHTML = title;
+  document.getElementById("modalText").innerHTML = text;
+
+  document.querySelector("#overlay .primary").innerText = "Täzeden oýna";
+  document.getElementById("overlay").classList.remove("hiddenOverlay");
+
+  document.querySelector("#overlay .primary").onclick = restart;
+}
+
+// Modal ýap
+function closeModal() {
+  document.getElementById("overlay").classList.add("hiddenOverlay");
+}
+
+// Täzeden başla
+function restart() {
+  current = 0;
+  selected = -1;
+  locked = false;
+  started = true;
+  used5050 = false;
+  usedAudience = false;
+  usedChange = false;
+
+  document.getElementById("joker5050").disabled = false;
+  document.getElementById("jokerAudience").disabled = false;
+  document.getElementById("jokerChange").disabled = false;
+
+  document.querySelector("#overlay .primary").innerText = "Başla!";
+  document.querySelector("#overlay .primary").onclick = closeModal;
+
+  closeModal();
+  loadQuestion();
+}
+
+createLadder();
+
+</script>
+</body>
+</html>
+
